@@ -1,0 +1,22 @@
+{
+  "schema_version": "1",
+  "event_id": "6f1c2b9e-2c1d-4b8a-9a3e-1f2d3c4b5a69",
+  "sdk_version": "0.4.0",
+  "platform": "ios",
+  "build_mode": "release",
+  "reason": "remote",
+  "health": {
+    "failures": [
+      {
+        "operation": "config.refresh",
+        "error_class": "io",
+        "count": 3
+      },
+      {
+        "operation": "outbox.open",
+        "error_class": "state",
+        "count": 1
+      }
+    ]
+  }
+}

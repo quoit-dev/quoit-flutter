@@ -1,0 +1,9 @@
+{
+  "attempt_id": "5b0f3f2e-6c1a-4d2b-9a3e-1f2d3c4b5a69",
+  "report_id": "01928f3e-7b1a-7c3d-9e4f-000000000001",
+  "delivery": "shorebird",
+  "track": "bugloop-01928f3e",
+  "description": "Checkout button does nothing",
+  "has_screenshot": false,
+  "patch_number": 3
+}

@@ -1,0 +1,40 @@
+name: quoit
+description: >-
+  Flutter-first in-app bug reporting. Testers shake to report; the fix is
+  verified on the reporter's own device.
+version: 0.1.0-dev.2
+homepage: https://quoit.dev
+repository: https://github.com/quoit-dev/quoit-flutter/tree/main/quoit
+topics:
+  - bug-reporting
+  - feedback
+  - testing
+  - qa
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  meta: ^1.16.0
+  quoit_contracts: ^0.1.0-dev.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^10.0.0
+
+flutter:
+  # Native layer of our own (ADR-0006): no third-party plugins.
+  plugin:
+    platforms:
+      android:
+        package: dev.quoit.sdk
+        pluginClass: QuoitPlugin
+      ios:
+        pluginClass: QuoitPlugin
+      macos:
+        pluginClass: QuoitPlugin

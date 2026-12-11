@@ -1,0 +1,6 @@
+{
+  "kind": "log",
+  "ts": "yesterday",
+  "source": "debug_print",
+  "message": "hi"
+}

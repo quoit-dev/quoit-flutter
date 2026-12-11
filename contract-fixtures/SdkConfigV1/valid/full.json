@@ -1,0 +1,9 @@
+{
+  "schema_version": "1",
+  "enabled": true,
+  "config_ttl_s": 86400,
+  "min_sdk_version": "0.2.0",
+  "triggers": { "shake": true, "button": true },
+  "capture": { "logs": true, "network": true, "screenshot": true },
+  "upload_hosts": ["bugloop-eu.0123456789abcdef.r2.cloudflarestorage.com"]
+}

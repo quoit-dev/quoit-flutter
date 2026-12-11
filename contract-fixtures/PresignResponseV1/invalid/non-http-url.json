@@ -1,0 +1,17 @@
+{
+  "report_id": "01928f3e-7b1a-7c3d-9e4f-5a6b7c8d9e0f",
+  "uploads": [
+    {
+      "asset_id": "3f6c1e2a-4b5d-4e8f-9a0b-1c2d3e4f5a6b",
+      "method": "PUT",
+      "url": "javascript:alert(1)",
+      "required_headers": [
+        {
+          "key": "content-type",
+          "value": "image/png"
+        }
+      ],
+      "expires_at": "2026-10-05T12:49:56Z"
+    }
+  ]
+}

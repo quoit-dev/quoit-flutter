@@ -1,0 +1,27 @@
+name: quoit_shorebird
+description: >-
+  Shorebird code push for Quoit: delivers a fix to the reporter's own device
+  on its own track, so they can verify it.
+version: 0.1.0-dev.2
+homepage: https://quoit.dev
+repository: https://github.com/quoit-dev/quoit-flutter/tree/main/quoit_shorebird
+topics:
+  - bug-reporting
+  - shorebird
+  - code-push
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  quoit: ^0.1.0-dev.2
+  shorebird_code_push: ^2.0.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^10.0.0

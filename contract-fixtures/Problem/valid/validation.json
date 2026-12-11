@@ -1,0 +1,12 @@
+{
+  "type": "urn:quoit:problem:validation",
+  "title": "Request body is invalid",
+  "status": 400,
+  "request_id": "req_123",
+  "errors": [
+    {
+      "path": "$.assets[0].sha256",
+      "message": "does not match the required format"
+    }
+  ]
+}

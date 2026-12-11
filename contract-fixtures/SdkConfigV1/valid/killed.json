@@ -1,0 +1,8 @@
+{
+  "schema_version": "1",
+  "enabled": false,
+  "config_ttl_s": 300,
+  "triggers": { "shake": false, "button": false },
+  "capture": { "logs": false, "network": false, "screenshot": false },
+  "upload_hosts": []
+}

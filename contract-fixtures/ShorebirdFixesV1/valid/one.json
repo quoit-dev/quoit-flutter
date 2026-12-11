@@ -1,0 +1,10 @@
+{
+  "fixes": [
+    {
+      "attempt_id": "5b0f3f2e-6c1a-4d2b-9a3e-1f2d3c4b5a69",
+      "report_id": "01928f3e-7b1a-7c3d-9e4f-000000000001",
+      "track": "bugloop-5b0f3f2e-6c1a-4d2b-9a3e-1f2d3c4b5a69",
+      "release_version": "2.4.0+118"
+    }
+  ]
+}

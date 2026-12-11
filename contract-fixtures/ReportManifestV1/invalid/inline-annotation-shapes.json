@@ -1,0 +1,159 @@
+{
+  "schema_version": "1",
+  "report_id": "01928f3e-7b1a-7c3d-9e4f-5a6b7c8d9e0f",
+  "device_created_at": "2026-10-05T12:34:56.789Z",
+  "reporter": {
+    "kind": "identified",
+    "install_id": "6b1d2c3e-0f4a-4b5c-8d6e-7f8091a2b3c4",
+    "user_id": "tester-42",
+    "email": "tester@example.com"
+  },
+  "build": {
+    "app_id": "net.example.shop",
+    "app_version": "2.3.0",
+    "build_number": "230",
+    "build_mode": "release",
+    "sdk_version": "0.0.1",
+    "dart_version": "3.12.0",
+    "channel": "testflight"
+  },
+  "device": {
+    "platform": "ios",
+    "os_version": "26.0",
+    "model": "iPhone17,1",
+    "locale": "de-DE",
+    "orientation": "landscape",
+    "screen": {
+      "width_px": 2622,
+      "height_px": 1206,
+      "pixel_ratio": 3
+    }
+  },
+  "content": {
+    "title": "Coupon zeroes the total",
+    "description": "Steps: add item, apply SAVE10, total shows €0 — ünïcödé ok.",
+    "custom_metadata": [
+      {
+        "key": "cart_id",
+        "value": "c_123"
+      }
+    ],
+    "form_fields": [
+      {
+        "key": "severity",
+        "value": "high"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "asset_id": "3f6c1e2a-4b5d-4e8f-9a0b-1c2d3e4f5a6b",
+      "kind": "screenshot",
+      "content_type": "image/png",
+      "size_bytes": 482113,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "asset_id": "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a",
+      "kind": "logs",
+      "content_type": "application/x-ndjson",
+      "content_encoding": "gzip",
+      "size_bytes": 10240,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "asset_id": "5e4d3c2b-1a09-4f8e-b7d6-c5b4a3928170",
+      "kind": "annotations",
+      "content_type": "application/json",
+      "content_encoding": "gzip",
+      "size_bytes": 812,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "redaction": {
+    "rules_version": "2026.10.1",
+    "masked_regions": [
+      {
+        "rect": {
+          "x": 0.1,
+          "y": 0.3,
+          "width": 0.8,
+          "height": 0.06
+        },
+        "reason": "obscure_text"
+      }
+    ],
+    "headers_redacted": 3,
+    "log_scrubbers": ["email", "bearer_token"]
+  },
+  "annotations": {
+    "asset_id": "5e4d3c2b-1a09-4f8e-b7d6-c5b4a3928170",
+    "canvas_asset_id": "3f6c1e2a-4b5d-4e8f-9a0b-1c2d3e4f5a6b",
+    "shape_count": 5,
+    "shapes": [
+      {
+        "type": "pen",
+        "points": [
+          {
+            "x": 0.1,
+            "y": 0.2
+          },
+          {
+            "x": 0.15,
+            "y": 0.25
+          },
+          {
+            "x": 0.2,
+            "y": 0.2
+          }
+        ],
+        "color": "#FF0000FF",
+        "stroke_width": 4
+      },
+      {
+        "type": "arrow",
+        "from": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.6,
+          "y": 0.4
+        },
+        "color": "#00FF00FF",
+        "stroke_width": 3.5
+      },
+      {
+        "type": "box",
+        "rect": {
+          "x": 0.1,
+          "y": 0.6,
+          "width": 0.8,
+          "height": 0.1
+        },
+        "color": "#0000FFCC",
+        "stroke_width": 2
+      },
+      {
+        "type": "blur",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 0.05
+        }
+      },
+      {
+        "type": "text",
+        "at": {
+          "x": 0.3,
+          "y": 0.7
+        },
+        "text": "should be €9.00",
+        "color": "#000000FF"
+      }
+    ]
+  },
+  "widget_path": ["CheckoutPage", "Column", "PriceText"],
+  "current_route": "/checkout"
+}

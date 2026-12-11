@@ -1,0 +1,21 @@
+{
+  "report_id": "01928f3e-7b1a-7c3d-9e4f-5a6b7c8d9e0f",
+  "assets": [
+    {
+      "asset_id": "3f6c1e2a-4b5d-4e8f-9a0b-1c2d3e4f5a6b",
+      "kind": "screenshot",
+      "content_type": "image/png",
+      "size_bytes": 482113,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "asset_id": "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a",
+      "kind": "logs",
+      "content_type": "application/x-ndjson",
+      "content_encoding": "gzip",
+      "size_bytes": 10240,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "org_id": "x"
+}

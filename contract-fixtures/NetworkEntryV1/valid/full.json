@@ -1,0 +1,33 @@
+{
+  "ts": "2026-10-07T09:15:02.123Z",
+  "method": "POST",
+  "url": "https://api.shop.example/v1/orders?token=[redacted]&page=2",
+  "status": 422,
+  "duration_ms": 183,
+  "request": {
+    "headers": [
+      {
+        "name": "content-type",
+        "value": "application/json"
+      },
+      {
+        "name": "authorization",
+        "value": "[redacted]"
+      }
+    ],
+    "content_type": "application/json",
+    "body": "{\"sku\":\"A-1\",\"card\":\"[redacted]\"}",
+    "body_size": 34
+  },
+  "response": {
+    "headers": [
+      {
+        "name": "content-type",
+        "value": "application/json"
+      }
+    ],
+    "content_type": "application/json",
+    "body": "{\"error\":\"out of stock\"}",
+    "body_size": 24
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "error",
+  "ts": "2026-10-07T09:15:02.123Z",
+  "source": "flutter_error",
+  "error_type": "RangeError",
+  "message": "RangeError (index): Invalid value: Not in inclusive range 0..2: 3",
+  "stack": "#0 List.[] (dart:core-patch/growable_array.dart)\n#1 CartPage.build (package:shop/cart.dart:42:7)"
+}

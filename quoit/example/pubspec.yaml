@@ -1,0 +1,26 @@
+name: quoit_example
+description: Example app for the Quoit Flutter SDK.
+publish_to: none
+version: 1.0.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  quoit: ^0.1.0-dev.2
+
+dev_dependencies:
+  flutter_driver:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  very_good_analysis: ^10.0.0
+  vm_service: ^15.0.0
+
+flutter:
+  uses-material-design: true

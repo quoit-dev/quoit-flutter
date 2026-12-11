@@ -1,0 +1,90 @@
+name: Quoit verify with Shorebird
+description: >-
+  After a pull request that fixes Quoit reports is merged, patch each
+  report's own Shorebird track so only the reporter's device gets the fix, and
+  tell Quoit so the reporter is asked "Is this fixed?" (ADR-0014).
+inputs:
+  api-url:
+    description: Quoit API base URL (the ingest endpoint), e.g. https://ingest.example.com
+    required: true
+  token:
+    description: >-
+      A Quoit CI token ("Deliver Shorebird fixes only (CI)", scope fixes:deliver),
+      created by an owner or admin under Settings → Agent access. Store it as a secret.
+    required: true
+  platform:
+    description: Shorebird platform to patch (android or ios)
+    required: true
+  pr-number:
+    description: The merged pull request (defaults to the triggering one)
+    required: false
+    default: ${{ github.event.pull_request.number }}
+  repository:
+    description: owner/name of the repository Quoit linked (defaults to this one)
+    required: false
+    default: ${{ github.repository }}
+  shorebird-args:
+    description: Extra arguments for `shorebird patch` (e.g. --flavor=prod)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Patch each fixed report's track
+      shell: bash
+      env:
+        QUOIT_API: ${{ inputs.api-url }}
+        QUOIT_TOKEN: ${{ inputs.token }}
+        PLATFORM: ${{ inputs.platform }}
+        PR: ${{ inputs.pr-number }}
+        REPO: ${{ inputs.repository }}
+        SHOREBIRD_ARGS: ${{ inputs.shorebird-args }}
+      run: |
+        set -euo pipefail
+        case "$PLATFORM" in android|ios) ;; *) echo "platform must be android or ios" >&2; exit 1 ;; esac
+        [[ "$PR" =~ ^[0-9]+$ ]] || { echo "pr-number must be a number" >&2; exit 1; }
+        [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "bad repository" >&2; exit 1; }
+        api="${QUOIT_API%/}"
+        # The token goes to curl on stdin, never in argv (visible to other processes).
+        quoit() { printf 'header = "Authorization: Bearer %s"\n' "$QUOIT_TOKEN" | curl -fsS --proto '=https' --config - "$@"; }
+        fixes="$(quoit --retry 3 --retry-all-errors "${api}/v1/fixes/pending?repo=${REPO}&pr=${PR}&platform=${PLATFORM}")"
+        count="$(jq '.fixes | length' <<<"$fixes")"
+        echo "Quoit: ${count} report(s) fixed by #${PR} wait for a patch."
+        read -r -a extra <<<"$SHOREBIRD_ARGS"
+        uuid='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+        # One fix failing (a missing release, a build error) does not stop the others; the job
+        # fails at the end.
+        failed=0
+        # Not `seq`: on macOS `seq 0 -1` prints 0 and -1 (iOS runners).
+        for ((i = 0; i < count; i++)); do
+          attempt="$(jq -r ".fixes[$i].attempt_id" <<<"$fixes")"
+          track="$(jq -r ".fixes[$i].track" <<<"$fixes")"
+          release="$(jq -r ".fixes[$i].release_version" <<<"$fixes")"
+          # Values from the API go no further than these patterns.
+          [[ "$attempt" =~ ^${uuid}$ ]] || { echo "bad attempt id" >&2; exit 1; }
+          [[ "$track" == "bugloop-${attempt}" ]] || { echo "unexpected track" >&2; exit 1; }
+          [[ "$release" =~ ^[0-9A-Za-z.+_-]{1,100}$ ]] || { echo "bad release version" >&2; exit 1; }
+          # The build (Gradle, CocoaPods, build hooks) never sees the Quoit token.
+          # ${extra[@]+...}: an empty array under set -u on macOS bash 3.2 (iOS runners).
+          if ! out="$(env -u QUOIT_TOKEN shorebird patch "$PLATFORM" "--track=${track}" \
+            "--release-version=${release}" ${extra[@]+"${extra[@]}"} 2>&1 | tee /dev/stderr)"; then
+            echo "::error::Quoit: shorebird patch failed for ${track} (release ${release})" >&2
+            failed=$((failed + 1)); continue
+          fi
+          # Only Shorebird's own success line, not any "Patch N" a build log prints.
+          patch="$(grep -E 'Published Patch [0-9]+' <<<"$out" | tail -1 | grep -oE '[0-9]+' | tail -1 || true)"
+          if ! [[ "$patch" =~ ^[1-9][0-9]{0,6}$ ]]; then
+            echo "::error::Quoit: could not read the patch number from shorebird's output (${track})" >&2
+            failed=$((failed + 1)); continue
+          fi
+          # Retried: the patch is live, and an unrecorded one is never asked about. The same
+          # patch number posted twice is a no-op on the server.
+          if ! quoit --retry 3 --retry-all-errors -X POST -H 'content-type: application/json' \
+            -d "{\"attempt_id\":\"${attempt}\",\"track\":\"${track}\",\"patch_number\":${patch}}" \
+            "${api}/v1/fixes/delivered"; then
+            echo "::error::Quoit: patch ${patch} on ${track} is published but was not recorded; record it with POST /v1/fixes/delivered (patch ${patch}) rather than rerunning, which would publish another patch" >&2
+            failed=$((failed + 1)); continue
+          fi
+          echo "Quoit: patch ${patch} on ${track} delivered for verification."
+        done
+        if ((failed > 0)); then echo "Quoit: ${failed} of ${count} fix(es) not delivered." >&2; exit 1; fi

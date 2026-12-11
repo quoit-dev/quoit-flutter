@@ -1,0 +1,4 @@
+tags:
+  # End-to-end tests that need a running edge (QUOIT_EDGE_URL); see
+  # test/integration and the sdk-upload-e2e CI job.
+  edge:

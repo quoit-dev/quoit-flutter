@@ -135,6 +135,7 @@ Uint8List buildManifest({
         ? null
         : _text(draft.screen, c.ContractLimits.maxScreen, 'unknown'),
     sdkHealth: draft.sdkHealth,
+    networkCapture: draft.networkCapture,
     redaction: c.RedactionInfo(
       rulesVersion: _text(draft.rulesVersion, 32, builtInRulesVersion),
       maskedRegions: draft.maskedRegions

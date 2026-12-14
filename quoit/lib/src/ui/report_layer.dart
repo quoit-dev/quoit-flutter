@@ -17,8 +17,12 @@ class ReportLayer extends StatelessWidget {
     required this.onClose,
     required this.reporter,
     this.verification,
+    this.notice,
     super.key,
   });
+
+  /// A short message at the bottom, such as "reporting is paused".
+  final String? notice;
 
   /// The verification prompt, shown when the reporter is closed.
   final Widget? verification;
@@ -63,6 +67,7 @@ class ReportLayer extends StatelessWidget {
                       Positioned.fill(child: verification!),
                     if (showButton) ReportButton(onPressed: onOpen),
                   ],
+                  if (notice != null) NoticePill(text: notice!),
                 ],
               ),
             ),
@@ -172,4 +177,51 @@ class _BugGlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BugGlyphPainter oldDelegate) => false;
+}
+
+/// A message at the bottom of the screen that taps pass through.
+@internal
+class NoticePill extends StatelessWidget {
+  /// Creates the pill.
+  const NoticePill({required this.text, super.key});
+
+  /// The message.
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.of(context).padding.bottom;
+    return Positioned(
+      left: 24,
+      right: 24,
+      bottom: bottom + 32,
+      child: IgnorePointer(
+        child: Semantics(
+          liveRegion: true,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xEE1F1F1F),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFFAFAFA),
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

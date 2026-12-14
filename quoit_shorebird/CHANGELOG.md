@@ -1,3 +1,7 @@
+## 0.1.0-dev.3
+
+* Needs `quoit` 0.1.0-dev.3. No other changes.
+
 ## 0.1.0-dev.2
 
 * An example: wrapping an app in `Quoit` with `ShorebirdFixInstaller`.

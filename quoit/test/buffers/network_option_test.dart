@@ -22,6 +22,27 @@ Widget _app({bool capture = false}) => Quoit(
   child: const MaterialApp(home: Text('host')),
 );
 
+Future<ReportDraft> _sendReport(
+  WidgetTester tester,
+  InMemorySubmitter submitter,
+) async {
+  Quoit.show();
+  await waitForReporter(tester);
+  await tester.enterText(
+    find.widgetWithText(TextField, 'What went wrong?'),
+    'cart',
+  );
+  await tester.pump();
+  await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+  for (var i = 0; i < 100 && submitter.drafts.isEmpty; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  return submitter.drafts.single;
+}
+
 void main() {
   late InMemorySubmitter submitter;
   setUp(() {
@@ -38,6 +59,30 @@ void main() {
     await tester.pump();
     expect(identical(HttpOverrides.current, before), isTrue);
     expect(NetworkCapture.instance.installed, isFalse);
+  });
+
+  testWidgets('the report says whether network capture was on', (tester) async {
+    await tester.pumpWidget(_app());
+    expect(
+      (await _sendReport(tester, submitter)).networkCapture,
+      c.NetworkCaptureState.offInApp,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('on in the app but off for the project: says so', (tester) async {
+    debugQuoitRemoteConfig = const RemoteConfig(
+      enabled: true,
+      ttl: Duration(days: 1),
+      network: false,
+    );
+    addTearDown(() => debugQuoitRemoteConfig = RemoteConfig.allowAll);
+    await tester.pumpWidget(_app(capture: true));
+    expect(
+      (await _sendReport(tester, submitter)).networkCapture,
+      c.NetworkCaptureState.offInProject,
+    );
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('on: requests end up redacted in the report', (tester) async {
@@ -73,6 +118,7 @@ void main() {
       await tester.pump();
     }
     final draft = submitter.drafts.single;
+    expect(draft.networkCapture, c.NetworkCaptureState.on);
     final ndjson = utf8.decode(draft.networkNdjson!);
     final entry = c.NetworkEntryV1.fromJson(jsonDecode(ndjson.trim()));
     expect(

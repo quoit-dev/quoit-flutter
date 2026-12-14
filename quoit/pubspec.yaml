@@ -2,7 +2,7 @@ name: quoit
 description: >-
   Flutter-first in-app bug reporting. Testers shake to report; the fix is
   verified on the reporter's own device.
-version: 0.1.0-dev.2
+version: 0.1.0-dev.3
 homepage: https://quoit.dev
 repository: https://github.com/quoit-dev/quoit-flutter/tree/main/quoit
 topics:
@@ -20,7 +20,7 @@ dependencies:
   flutter:
     sdk: flutter
   meta: ^1.16.0
-  quoit_contracts: ^0.1.0-dev.2
+  quoit_contracts: ^0.1.0-dev.3
 
 dev_dependencies:
   flutter_test:

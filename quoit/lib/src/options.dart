@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:quoit/src/redaction/quoit_redaction.dart';
+import 'package:quoit/src/theme.dart';
 
 /// When shaking the device opens the bug reporter.
 ///
@@ -54,6 +55,7 @@ final class QuoitOptions {
     this.captureNetwork = false,
     this.verification = true,
     this.privacyPolicyUrl,
+    this.theme = const QuoitTheme(),
   });
 
   /// Master switch. When false the SDK does nothing at all and `Quoit`
@@ -90,6 +92,13 @@ final class QuoitOptions {
   /// Installs a global `HttpOverrides` that chains to any existing one, so
   /// the app's proxy or certificate setup keeps working. Clients created
   /// before `Quoit` is built (for example in `main()`) are not captured.
+  ///
+  /// Off by default because it wraps every HTTP client the app creates, and
+  /// requests can carry sensitive data: that should be the app developer's
+  /// decision. Reports then have no network section, and the dashboard says
+  /// so, with the reason: off in the app, off for the project in its settings,
+  /// or on but nothing was recorded (a client made too early, or one that does
+  /// not use `dart:io`, such as Cronet or `cupertino_http`).
   final bool captureNetwork;
 
   /// Asks the tester "Is this fixed?" when a fix for one of their reports is
@@ -111,6 +120,9 @@ final class QuoitOptions {
   /// they send. https only; any other link is not shown. Default none.
   final Uri? privacyPolicyUrl;
 
+  /// The reporter's accent colour and corner radius. See [QuoitTheme].
+  final QuoitTheme theme;
+
   @override
   bool operator ==(Object other) =>
       other is QuoitOptions &&
@@ -122,7 +134,8 @@ final class QuoitOptions {
       other.redaction == redaction &&
       other.captureNetwork == captureNetwork &&
       other.verification == verification &&
-      other.privacyPolicyUrl == privacyPolicyUrl;
+      other.privacyPolicyUrl == privacyPolicyUrl &&
+      other.theme == theme;
 
   @override
   int get hashCode => Object.hash(
@@ -135,5 +148,6 @@ final class QuoitOptions {
     captureNetwork,
     verification,
     privacyPolicyUrl,
+    theme,
   );
 }

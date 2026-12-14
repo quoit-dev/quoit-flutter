@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:meta/meta.dart';
+import 'package:quoit/src/theme.dart';
+import 'package:quoit/src/ui/reporter_theme.dart';
 import 'package:quoit/src/verify/verification.dart';
 
 /// The verification prompt (ADR-0014): a card at the bottom of the screen,
@@ -19,8 +21,12 @@ class VerificationCard extends StatefulWidget {
     this.onTryFirst,
     this.onInstallFix,
     this.thumbnail,
+    this.brand = const QuoitTheme(),
     super.key,
   });
+
+  /// The host's accent colour and corner radius.
+  final QuoitTheme brand;
 
   /// Installs the code push patch with the fix (install prompt).
   final VoidCallback? onInstallFix;
@@ -49,7 +55,7 @@ class VerificationCard extends StatefulWidget {
 
 class _VerificationCardState extends State<VerificationCard>
     with SingleTickerProviderStateMixin {
-  static final Map<Brightness, ThemeData> _themes = {};
+  static final Map<(Brightness, QuoitTheme), ThemeData> _themes = {};
 
   /// "Still broken" was tapped: the note field is shown.
   bool _describing = false;
@@ -74,11 +80,8 @@ class _VerificationCardState extends State<VerificationCard>
     final brightness = MediaQuery.platformBrightnessOf(context);
     return Theme(
       data: _themes.putIfAbsent(
-        brightness,
-        () => ThemeData(
-          brightness: brightness,
-          colorSchemeSeed: const Color(0xFF3F51B5),
-        ),
+        (brightness, widget.brand),
+        () => ReporterTokens.of(brightness).theme(brightness, widget.brand),
       ),
       // Above the host's WidgetsApp: text editing needs these on desktop.
       child: Shortcuts(
@@ -123,9 +126,20 @@ class _VerificationCardState extends State<VerificationCard>
     final prompt = widget.prompt;
     final description = _excerpt(prompt.fix.description);
     final thumbnail = widget.thumbnail;
+    final radius = resolveRadius(widget.brand);
+    final tokens = ReporterTokens.of(theme.brightness);
     return Card(
-      elevation: 6,
-      child: Padding(
+      elevation: 3,
+      color: tokens.surface,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: tokens.shadow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius + 4),
+        side: BorderSide(color: tokens.line),
+      ),
+      // Scrolls when the card is taller than the screen (a small phone at a
+      // large text size, or with the keyboard open).
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -161,7 +175,9 @@ class _VerificationCardState extends State<VerificationCard>
                       image: true,
                       label: 'Your screenshot',
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(
+                          math.min(radius, 8),
+                        ),
                         child: RawImage(
                           image: thumbnail,
                           width: 64,
@@ -200,7 +216,6 @@ class _VerificationCardState extends State<VerificationCard>
                 minLines: 1,
                 decoration: const InputDecoration(
                   labelText: 'What still goes wrong? (optional)',
-                  border: OutlineInputBorder(),
                 ),
               ),
             ],
@@ -293,7 +308,14 @@ class _VerificationCardState extends State<VerificationCard>
 @internal
 class VerificationPill extends StatefulWidget {
   /// Creates the pill.
-  const VerificationPill({required this.onPressed, super.key});
+  const VerificationPill({
+    required this.onPressed,
+    this.brand = const QuoitTheme(),
+    super.key,
+  });
+
+  /// The host's accent colour.
+  final QuoitTheme brand;
 
   /// Brings the question back.
   final VoidCallback onPressed;
@@ -311,7 +333,7 @@ class VerificationPill extends StatefulWidget {
 class _VerificationPillState extends State<VerificationPill> {
   // Kept for the process so the pill stays where the tester dragged it.
   static Offset? _position;
-  static final Map<Brightness, ColorScheme> _schemes = {};
+  static final Map<(Brightness, QuoitTheme), ColorScheme> _schemes = {};
   static const _style = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
 
   // The label's size per text scale: measured once, not on every frame (the
@@ -355,11 +377,10 @@ class _VerificationPillState extends State<VerificationPill> {
     );
     final brightness = MediaQuery.platformBrightnessOf(context);
     final scheme = _schemes.putIfAbsent(
-      brightness,
-      () => ColorScheme.fromSeed(
-        seedColor: const Color(0xFF3F51B5),
-        brightness: brightness,
-      ),
+      (brightness, widget.brand),
+      () => ReporterTokens.of(
+        brightness,
+      ).theme(brightness, widget.brand).colorScheme,
     );
     // Its own Stack: the layer fills the screen with whatever it is given.
     // Only the pill takes taps; the rest of the screen reaches the app.
@@ -378,7 +399,7 @@ class _VerificationPillState extends State<VerificationPill> {
                   setState(() => _position = clamp(position + d.delta)),
               child: Material(
                 elevation: 6,
-                color: scheme.primaryContainer,
+                color: scheme.secondaryContainer,
                 shape: const StadiumBorder(),
                 child: SizedBox(
                   width: w,
@@ -386,7 +407,7 @@ class _VerificationPillState extends State<VerificationPill> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _Mark(color: scheme.onPrimaryContainer),
+                      _Mark(color: scheme.primary),
                       if (!compact) ...[
                         const SizedBox(width: 6),
                         Text(
@@ -394,7 +415,7 @@ class _VerificationPillState extends State<VerificationPill> {
                           maxLines: 1,
                           softWrap: false,
                           style: _style.copyWith(
-                            color: scheme.onPrimaryContainer,
+                            color: scheme.primary,
                           ),
                         ),
                       ],

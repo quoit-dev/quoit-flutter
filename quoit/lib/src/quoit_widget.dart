@@ -117,8 +117,10 @@ class Quoit extends StatefulWidget {
 
   /// Base URL of the Quoit ingest API that receives reports, for example
   /// `https://ingest.example.com`. HTTPS is required, except for local
-  /// development (`http://localhost:8787`, or `http://10.0.2.2:8787` from the
-  /// Android emulator). An unusable value disables the SDK.
+  /// development in debug and profile builds (`http://localhost:8787`, or
+  /// `http://10.0.2.2:8787` from the Android emulator): a release build
+  /// rejects `http://`. An unusable value disables the SDK (in debug, the
+  /// console says why).
   ///
   /// Reports are saved on the device first and uploaded when possible, even
   /// after the app restarts. macOS apps need the
@@ -219,6 +221,13 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
   ConfigController? _configController;
 
   bool get _remoteEnabled => _remote?.enabled ?? false;
+
+  /// The app's team switched it off (not a kill switch): a shake says so.
+  bool get _paused =>
+      (_remote?.paused ?? false) && !QuoitRuntime.instance.disabled;
+
+  bool _pausedShown = false;
+  Timer? _pausedTimer;
 
   /// The verification prompt shown, if any (ADR-0014).
   VerificationPrompt? _verification;
@@ -684,6 +693,13 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
           _shakeWanted = false;
           _stopVerification();
           if (_reporterOpen && !_submitting) _close();
+          // Paused by the app's team (ADR-0011 amendment): only the shake
+          // listener stays, to say so. Kill switches stay fully inert.
+          if (config != null &&
+              config.paused &&
+              widget.options.shake != QuoitShake.off) {
+            unawaited(_decideShake(generation));
+          }
           setState(() {});
           return;
         }
@@ -1058,8 +1074,7 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
   void _syncShakes() {
     final want =
         _active &&
-        _remoteEnabled &&
-        (_remote?.shake ?? false) &&
+        ((_remoteEnabled && (_remote?.shake ?? false)) || _paused) &&
         (_shakeWanted ?? false) &&
         _foreground &&
         !QuoitRuntime.instance.disabled;
@@ -1123,9 +1138,24 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
   String? _frozenRoute;
   String? _frozenScreen;
 
+  /// Says reporting is paused; nothing is captured, kept or sent.
+  void _showPaused() {
+    _pausedTimer?.cancel();
+    setState(() => _pausedShown = true);
+    _pausedTimer = Timer(const Duration(seconds: 3), () {
+      contain('paused.hide', null, () {
+        if (mounted) setState(() => _pausedShown = false);
+      });
+    });
+  }
+
   void _open() {
     if (!_active || !mounted || _reporterOpen || _capturing) return;
-    if (QuoitRuntime.instance.disabled || !_remoteEnabled) return;
+    if (QuoitRuntime.instance.disabled) return;
+    if (!_remoteEnabled) {
+      if (_paused) _showPaused();
+      return;
+    }
     _capturing = true;
     // Freeze first: lines logged while the tester annotates do not belong to
     // the bug.
@@ -1368,6 +1398,11 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
       sdkHealth: _diagnosticsAllowed
           ? QuoitRuntime.instance.healthSnapshot()
           : null,
+      networkCapture: !widget.options.captureNetwork
+          ? c.NetworkCaptureState.offInApp
+          : (_remote?.network ?? false)
+          ? c.NetworkCaptureState.on
+          : c.NetworkCaptureState.offInProject,
       rulesVersion: redacted.rulesVersion,
       headersRedacted: redacted.headersRedacted,
       logScrubbers: redacted.scrubbers,
@@ -1494,6 +1529,7 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
       _stopLogs();
       _closeOutbox();
       _healthNoteTimer?.cancel();
+      _pausedTimer?.cancel();
       _lifecycle?.dispose();
       _runtime?.removeDisableListener(_onRuntimeDisabled);
       WidgetsBinding.instance.removeObserver(this);
@@ -1519,11 +1555,15 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
     final verification = _capturing || !_verificationAllowed
         ? null
         : _verification;
+    final notice = _pausedShown && _active && _paused
+        ? quoitPausedNotice
+        : null;
     final showLayer =
         _active &&
-        _remoteEnabled &&
         !QuoitRuntime.instance.disabled &&
-        (_reporterOpen || showButton || verification != null);
+        ((_remoteEnabled &&
+                (_reporterOpen || showButton || verification != null)) ||
+            notice != null);
     // Non-directional, so no Directionality is needed above the host.
     return HostStack(
       key: _stackKey,
@@ -1542,19 +1582,25 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
                 onSlowSubmit: _submitIsSlow,
                 widgetPathAt: _widgetPathAt,
                 includesNetwork: widget.options.captureNetwork,
+                brand: widget.options.theme,
                 onPrivacyPolicy: _privacyPolicyUrl == null
                     ? null
                     : _openPrivacyPolicy,
               ),
               showButton: showButton,
+              notice: notice,
               onOpen: Quoit.show,
               onClose: _close,
               verification: verification == null
                   ? null
                   : _verificationMinimized
-                  ? VerificationPill(onPressed: _verificationExpand)
+                  ? VerificationPill(
+                      onPressed: _verificationExpand,
+                      brand: widget.options.theme,
+                    )
                   : VerificationCard(
                       prompt: verification,
+                      brand: widget.options.theme,
                       thumbnail: _verificationThumbnail,
                       onOpenBuild: _verificationOpenBuild,
                       onLater: _verificationLater,
@@ -1568,6 +1614,10 @@ class _QuoitState extends State<Quoit> with WidgetsBindingObserver {
     );
   }
 }
+
+/// What a shake shows while the app's team has paused reporting.
+@internal
+const quoitPausedNotice = 'Reporting is paused for this app.';
 
 /// The capture currently shown in the reporter. Tests only.
 @visibleForTesting

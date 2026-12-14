@@ -25,6 +25,7 @@ final class ReportDraft {
     this.currentRoute,
     this.screen,
     this.sdkHealth,
+    this.networkCapture,
     this.rulesVersion = builtInRulesVersion,
     this.headersRedacted = 0,
     this.logScrubbers = const [],
@@ -64,6 +65,10 @@ final class ReportDraft {
 
   /// The SDK's own failures during this run (ADR-0015), or null.
   final SdkHealthV1? sdkHealth;
+
+  /// Whether network capture was on, so the dashboard can say why a report
+  /// has no requests.
+  final NetworkCaptureState? networkCapture;
 
   /// Redaction rules version for the manifest.
   final String rulesVersion;

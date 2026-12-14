@@ -30,6 +30,7 @@ const sdkOperations = <String, String>{
   // Triggers and capture.
   'shake': 'shake.listen',
   'shake.decide': 'shake.decide',
+  'paused.hide': 'ui.paused_hide',
   'network.start': 'network.start',
   'network.unsupported_member': 'network.unsupported_member',
   // Uploads.

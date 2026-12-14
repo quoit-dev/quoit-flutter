@@ -22,7 +22,13 @@ enum ToolGlyph {
   text,
 
   /// Curved arrow back.
-  undo;
+  undo,
+
+  /// A cross: close.
+  close,
+
+  /// A tick: done.
+  check;
 
   /// The glyph of an annotation tool.
   static ToolGlyph of(AnnotationTool tool) => switch (tool) {
@@ -130,6 +136,23 @@ class _GlyphPainter extends CustomPainter {
             ..moveTo(12, 5)
             ..lineTo(8, 9)
             ..lineTo(12, 13),
+          stroke,
+        );
+      case ToolGlyph.check:
+        canvas.drawPath(
+          Path()
+            ..moveTo(5, 12.5)
+            ..lineTo(10, 17.5)
+            ..lineTo(19, 7.5),
+          stroke,
+        );
+      case ToolGlyph.close:
+        canvas.drawPath(
+          Path()
+            ..moveTo(7, 7)
+            ..lineTo(17, 17)
+            ..moveTo(17, 7)
+            ..lineTo(7, 17),
           stroke,
         );
     }

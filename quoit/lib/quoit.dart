@@ -11,3 +11,4 @@ export 'src/options.dart' show QuoitOptions, QuoitShake, QuoitShakeSensitivity;
 export 'src/quoit_widget.dart' show Quoit;
 export 'src/redaction/quoit_redaction.dart' show QuoitRedaction;
 export 'src/reporter.dart' show QuoitReporter;
+export 'src/theme.dart' show QuoitTheme;

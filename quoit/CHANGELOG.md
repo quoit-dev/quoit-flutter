@@ -1,3 +1,26 @@
+## 0.1.0-dev.3
+
+* Documentation: the README covers logs (`Quoit.runZoned`), masking, theming, every option and a
+  troubleshooting section (for example: release builds need an `https://` endpoint); the example
+  app and its README now explain each option and what to try.
+* Reports now say whether network capture was on, and the dashboard explains why a report
+  has no network requests (off in the app, off for the project, or on with none recorded), with
+  how to fix it. Capture is still off by default; the README has a new "Network requests" section.
+* The reporter was redesigned: a neutral, polished look in light and dark that
+  fits every screen from a 320-point phone to a tablet (two panes on wide
+  screens) and large text sizes, with a clearer saved screen. Match it to your
+  brand with `QuoitOptions(theme: QuoitTheme(accent: ..., cornerRadius: ...))`;
+  the accent is adjusted if needed so text on it stays readable. The "Is this
+  fixed?" card and pill match, and the card scrolls on small screens at large
+  text sizes instead of overflowing.
+* When the app's team switches reporting off in the dashboard, a shake (or
+  `Quoit.show()`) shows "Reporting is paused for this app." instead of doing
+  nothing. Nothing is captured or sent while paused; a release switched off
+  for everyone still stays completely silent.
+* Fix: tapping the description field on a phone closed the keyboard at once.
+* The "Privacy policy" link lines up with the text above it.
+* Needs `quoit_contracts` 0.1.0-dev.3.
+
 ## 0.1.0-dev.2
 
 * Public wording in comments and the iOS and macOS privacy manifests.

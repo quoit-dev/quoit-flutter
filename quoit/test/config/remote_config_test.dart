@@ -70,6 +70,41 @@ void main() {
     }
   });
 
+  group("paused by the app's team (ADR-0011 amendment)", () {
+    Map<String, Object?> off({bool shake = true}) => _valid()
+      ..['enabled'] = false
+      ..['triggers'] = {'shake': shake, 'button': true};
+
+    test('is paused: switched off, shake trigger kept', () {
+      final config = RemoteConfig.parse(off(), running: '9.9.9');
+      expect(config.enabled, isFalse);
+      expect(config.paused, isTrue);
+    });
+
+    test('an unknown key (no triggers) is not paused', () {
+      expect(
+        RemoteConfig.parse(off(shake: false), running: '9.9.9').paused,
+        isFalse,
+      );
+    });
+
+    test('a release switched off for everyone is not paused', () {
+      final json = off()..['disabled_sdk_versions'] = ['9.9.9'];
+      final config = RemoteConfig.parse(json, running: '9.9.9');
+      expect(config.blocked, isTrue);
+      expect(config.paused, isFalse);
+    });
+
+    test('a release older than the minimum is not paused', () {
+      final json = off()..['min_sdk_version'] = '10.0.0';
+      expect(RemoteConfig.parse(json, running: '9.9.9').paused, isFalse);
+    });
+
+    test('an enabled app is not paused', () {
+      expect(RemoteConfig.parse(_valid(), running: '9.9.9').paused, isFalse);
+    });
+  });
+
   group('SDK self-diagnostics settings (ADR-0015)', () {
     test('diagnostics are on unless the project opts out', () {
       expect(RemoteConfig.parse(_valid()).diagnostics, isTrue);

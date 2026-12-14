@@ -343,6 +343,63 @@ void main() {
     expect(find.text('checkout total is 0'), findsOneWidget);
   });
 
+  testWidgets(
+    'tapping the field keeps the keyboard open on a small phone '
+    '(the layout switches to a scrolling form while typing)',
+    (tester) async {
+      tester.view
+        ..devicePixelRatio = 2
+        ..physicalSize = const Size(640, 1136);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const Quoit(
+          projectKey: _key,
+          endpoint: 'http://localhost:8787',
+          options: QuoitOptions(shake: QuoitShake.off),
+          child: MaterialApp(home: Scaffold(body: Text('host'))),
+        ),
+      );
+      await _open(tester);
+      await tester.tap(find.widgetWithText(TextField, 'What went wrong?'));
+      await tester.pump();
+      // The keyboard slides up and the layout changes to the form alone.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 500);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        'quoit-description',
+      );
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+    },
+  );
+
+  testWidgets('the privacy policy link lines up with the note above it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Quoit(
+        projectKey: _key,
+        endpoint: 'http://localhost:8787',
+        options: QuoitOptions(
+          shake: QuoitShake.off,
+          privacyPolicyUrl: Uri.parse('https://example.com/privacy'),
+        ),
+        child: const MaterialApp(home: Scaffold(body: Text('host'))),
+      ),
+    );
+    await _open(tester);
+    final note = tester.getTopLeft(find.textContaining('Sent to the app'));
+    final link = tester.getTopLeft(find.text('Privacy policy'));
+    expect(link.dx, note.dx);
+    // Still a comfortable touch target.
+    final target = tester.getSize(
+      find.widgetWithText(TextButton, 'Privacy policy'),
+    );
+    expect(target.height, greaterThanOrEqualTo(44));
+  });
+
   testWidgets('Done closes the keyboard and brings the tools back', (
     tester,
   ) async {

@@ -24,6 +24,7 @@ final class RemoteConfig {
     this.verification = false,
     this.diagnostics = true,
     this.blocked = false,
+    this.paused = false,
     this.redaction = const QuoitRedaction(),
   });
 
@@ -49,14 +50,16 @@ final class RemoteConfig {
     final triggers = _map(m['triggers'], 'triggers');
     final capture = _map(m['capture'], 'capture');
     final blocked = isBlocked(m['disabled_sdk_versions'], running);
+    final on = _bool(m, 'enabled');
+    final tooOld = min is String && olderThan(running, min);
     return RemoteConfig(
       // A release older than the minimum, or one switched off for everyone
       // (ADR-0015), behaves as if switched off.
-      enabled:
-          _bool(m, 'enabled') &&
-          !(min is String && olderThan(running, min)) &&
-          !blocked,
+      enabled: on && !tooOld && !blocked,
       blocked: blocked,
+      // The team switched this app off: its config keeps the shake trigger,
+      // an unknown key's does not (ADR-0011 amendment, 2026-12-12).
+      paused: !on && !tooOld && !blocked && _bool(triggers, 'shake'),
       ttl: Duration(seconds: ttl),
       shake: _bool(triggers, 'shake'),
       button: _bool(triggers, 'button'),
@@ -148,6 +151,11 @@ final class RemoteConfig {
   /// Whether this SDK version is switched off for every project (ADR-0015);
   /// [enabled] is then false.
   final bool blocked;
+
+  /// Whether the app's own team switched it off in the dashboard (not a kill
+  /// switch, an unknown key or a too-old release): a shake then only says
+  /// reporting is paused.
+  final bool paused;
 
   /// Extra names the project redacts on the device (ADR-0016), added to the
   /// app's own and the built-in rules; they can never remove any.

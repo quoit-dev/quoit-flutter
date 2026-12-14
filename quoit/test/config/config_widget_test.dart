@@ -63,6 +63,49 @@ void main() {
     expect(find.byType(ReporterScreen), findsNothing);
   });
 
+  testWidgets('paused by the team: a shake says so, nothing else runs', (
+    tester,
+  ) async {
+    debugQuoitRemoteConfig = const RemoteConfig(
+      enabled: false,
+      paused: true,
+      ttl: Duration(minutes: 5),
+    );
+    await start(tester);
+    expect(find.byType(ReportButton), findsNothing);
+    expect(LogHooks.instance.installed, isFalse);
+    expect(NetworkCapture.instance.installed, isFalse);
+    expect(platform.listening, isTrue);
+    // Stream events arrive in a microtask after the current frame.
+    platform.shakeController.add(null);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(quoitPausedNotice), findsOneWidget);
+    expect(find.byType(ReporterScreen), findsNothing);
+    expect(debugQuoitCapture(), isNull);
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text(quoitPausedNotice), findsNothing);
+    Quoit.show();
+    await tester.pump();
+    expect(find.text(quoitPausedNotice), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('kill switch or self-disabled: still fully inert, no notice', (
+    tester,
+  ) async {
+    debugQuoitRemoteConfig = const RemoteConfig(
+      enabled: false,
+      blocked: true,
+      ttl: Duration(minutes: 5),
+    );
+    await start(tester);
+    expectInert(platform);
+    Quoit.show();
+    await tester.pump();
+    expect(find.text(quoitPausedNotice), findsNothing);
+  });
+
   testWidgets('no config yet: inert, and start-up network capture is removed', (
     tester,
   ) async {

@@ -1366,6 +1366,30 @@ final class NavigationLineV1 extends LogEntryV1 {
   };
 }
 
+/// Generated from the `NetworkCaptureState` contract enum.
+enum NetworkCaptureState {
+  /// Wire value `on`.
+  on('on'),
+
+  /// Wire value `off_in_app`.
+  offInApp('off_in_app'),
+
+  /// Wire value `off_in_project`.
+  offInProject('off_in_project');
+
+  const NetworkCaptureState(this.wire);
+
+  /// Parses the wire value; throws [ContractViolation] on anything else.
+  factory NetworkCaptureState.fromJson(Object? json, [String path = r'$']) =>
+      readEnum(json, path, values, (e) => e.wire);
+
+  /// The exact string sent on the wire.
+  final String wire;
+
+  /// Serialises to the wire value.
+  String toJson() => wire;
+}
+
 /// Generated from the `NetworkEntryV1` contract.
 final class NetworkEntryV1 {
   /// Creates a [NetworkEntryV1]. Values are not validated; use [NetworkEntryV1.fromJson] for untrusted input.
@@ -2143,6 +2167,7 @@ final class ReportManifestV1 {
     this.currentRoute,
     this.screen,
     this.sdkHealth,
+    this.networkCapture,
   });
 
   /// Parses and validates untrusted JSON; throws [ContractViolation] with a JSON path on failure.
@@ -2165,6 +2190,7 @@ final class ReportManifestV1 {
         'screen',
         'redaction',
         'sdk_health',
+        'network_capture',
       },
       required: const {
         'schema_version',
@@ -2229,6 +2255,12 @@ final class ReportManifestV1 {
       sdkHealth: m.containsKey('sdk_health')
           ? SdkHealthV1.fromJson(m['sdk_health'], '$path.sdk_health')
           : null,
+      networkCapture: m.containsKey('network_capture')
+          ? NetworkCaptureState.fromJson(
+              m['network_capture'],
+              '$path.network_capture',
+            )
+          : null,
     );
   }
 
@@ -2274,6 +2306,9 @@ final class ReportManifestV1 {
   /// JSON field `sdk_health`.
   final SdkHealthV1? sdkHealth;
 
+  /// JSON field `network_capture`.
+  final NetworkCaptureState? networkCapture;
+
   /// Serialises to JSON-compatible values; absent optional fields are omitted.
   Map<String, Object?> toJson() => {
     'schema_version': '1',
@@ -2290,6 +2325,7 @@ final class ReportManifestV1 {
     'screen': ?screen,
     'redaction': redaction.toJson(),
     if (sdkHealth case final v?) 'sdk_health': v.toJson(),
+    if (networkCapture case final v?) 'network_capture': v.wire,
   };
 }
 

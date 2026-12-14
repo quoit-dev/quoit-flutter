@@ -101,6 +101,33 @@ Hide any widget in screenshots:
 QuoitMask(child: Text(user.iban))
 ```
 
+### Logs
+
+Reports carry `debugPrint` output, Flutter framework errors and uncaught errors. To also record
+plain `print()` calls, run all of `main` inside `Quoit.runZoned`:
+
+```dart
+void main() => Quoit.runZoned(() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const Quoit(projectKey: 'pk_live_...', endpoint: 'https://...', child: MyApp()));
+});
+```
+
+`ensureInitialized` and `runApp` must both be inside it, or Flutter warns about a zone mismatch.
+Every line still reaches your console unchanged. Loggers that write with `print` (for example
+`package:logger`'s default output) are captured; `log()` from `dart:developer` is not, because it
+goes to DevTools only. Log lines are redacted on the device like everything else.
+
+### Hiding more in screenshots
+
+Password fields, sensitive autofill fields, platform views and textures are painted black without
+any setup. For anything else, wrap it in `QuoitMask`, or list a widget type once for the whole app
+(exact runtime type; subclasses do not match):
+
+```dart
+options: QuoitOptions(maskSelectors: {CreditCardField, AccountBalanceText}),
+```
+
 ### Telling testers what is sent
 
 Privacy law (for example GDPR Art. 13) makes your app tell testers what a report contains and
@@ -113,6 +140,47 @@ options: QuoitOptions(privacyPolicyUrl: Uri.parse('https://example.com/privacy')
 ```
 
 To stop collecting for a tester who objects, build `Quoit` with `enabled: false` for them.
+
+## Network requests
+
+Reports include the requests made just before them only when you turn it on:
+
+```dart
+Quoit(
+  ...
+  options: QuoitOptions(captureNetwork: true),
+)
+```
+
+It is off by default on purpose. Recording requests means wrapping every HTTP client your app
+creates (a chained global `HttpOverrides`), and requests can carry sensitive data, so it is your
+decision, not the SDK's. Tokens, cookies and secret-looking values are removed on the device first.
+
+If a report shows no requests, the dashboard says why:
+
+- **Off in the app:** `captureNetwork` is not set. Set it to `true`.
+- **Off for the project:** switched off in the project's capture settings in the dashboard.
+- **On, but none recorded:** the app made none just before the report, or it used an HTTP client
+  created before `Quoit` started (for example in `main()` or at dependency setup; create it after
+  `Quoit` builds, or create it lazily), or a client that does not use `dart:io` (Cronet,
+  `cupertino_http`), which cannot be seen.
+
+## Matching your brand
+
+The reporter has its own neutral look, light and dark by the device setting, so it sits well in any
+app, and it never reads your app's `ThemeData`. Two things can be changed:
+
+```dart
+options: QuoitOptions(
+  theme: QuoitTheme(accent: Color(0xFF5B3DF5), cornerRadius: 10),
+),
+```
+
+The accent colors the Send button, the chosen tool and links. It is adjusted if needed so text on it
+stays readable (a pale yellow becomes olive in light mode), and the text on it is picked
+automatically. The corner radius (0 to 24, default 14) applies to fields and the screenshot.
+Layouts, text sizes and spacing stay the SDK's: the reporter is checked on screens from 320-point
+phones to tablets and at 200% text, and stays that way whatever you choose.
 
 ## Who is reporting
 
@@ -161,12 +229,41 @@ Fixes delivered by code push, with the `quoit_shorebird` package, are in preview
 | --- | --- | --- |
 | `enabled` | `true` | When `false`, the SDK does nothing and renders your app unchanged. |
 | `shake` | `QuoitShake.auto` | `auto` (tester installs and debug builds), `on` or `off`. Google Play testing tracks look like production on the device: use `on` for those builds, for example behind a flavor. |
+| `shakeSensitivity` | `QuoitShakeSensitivity.normal` | `low` if everyday movements open the reporter, `high` if testers struggle to trigger it. |
 | `showButton` | `false` | A small draggable button that opens the reporter: for simulators and devices without an accelerometer. |
 | `maskSelectors` | `{}` | Extra widget types painted black in screenshots (exact runtime type). |
 | `redaction` | built-in rules | Extra header names and data keys to redact. Names set for the app in the dashboard (Settings, Apps, Extra redaction) are added on the device too, also in installed versions. |
-| `captureNetwork` | `false` | Records the app's HTTP requests (see above). |
+| `captureNetwork` | `false` | Records the app's HTTP requests (see "Network requests" above). |
 | `verification` | `true` | The "Is this fixed?" card. |
 | `privacyPolicyUrl` | none | Your privacy policy (https), linked from the reporter's "what is sent" line. |
+| `theme` | teal accent, 14 radius | `QuoitTheme(accent:, cornerRadius:)` (see "Matching your brand"). |
+
+`Quoit` itself also takes `reporter` (who is reporting) and `fixInstaller` (code push fixes, with
+the `quoit_shorebird` package).
+
+## Troubleshooting
+
+**Nothing happens when I shake or call `Quoit.show()`.**
+- *Release builds need an `https://` endpoint.* An `http://` endpoint only works in debug and
+  profile builds (and `localhost` / `10.0.2.2` for local development); in release the SDK turns
+  itself off. In debug the console says why.
+- Shake is off on App Store and Google Play installs by default (see `shake`); use
+  `QuoitShake.on` for a Play testing build, or open the reporter with a button or `Quoit.show()`.
+- The simulator and desktop have no accelerometer: use `showButton: true` or `Quoit.show()`.
+- The reporter only opens once the project's remote configuration has loaded (after the first
+  frame; it is cached on the device). A device that has never been online has none yet.
+- The project may be switched off or paused in the dashboard: a pause shows "Reporting is paused
+  for this app."; a full switch-off is silent.
+- The project key must belong to the same environment as the endpoint.
+
+**A report has no network requests.** See "Network requests": it is off unless you turn it on, and
+the dashboard says which case applies.
+
+**A report has no logs.** Only `debugPrint` and errors are recorded unless `main` runs inside
+`Quoit.runZoned` (see "Logs"). The project can also switch log capture off in its settings.
+
+**A screenshot is missing.** The project's capture settings can switch it off. Platform views (maps,
+web views, video) are painted black, not captured.
 
 ## Guarantees
 
@@ -177,4 +274,6 @@ Fixes delivered by code push, with the `quoit_shorebird` package, are in preview
   recorded in memory from the start (and dropped if the configuration does not allow it); they
   leave the device only inside a report.
 - An invalid configuration turns the SDK off instead of throwing.
+- When your team switches the app off in the dashboard, a shake only shows "Reporting is paused
+  for this app.": nothing is captured or sent. A release switched off for everyone stays silent.
 - No third-party plugins: the SDK has its own small native layer.
